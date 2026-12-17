@@ -36,15 +36,17 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "generic_assignment",
         re.compile(
-            r"(?i)(?:api[_-]?key|secret[_-]?key|access[_-]?token|auth[_-]?token|"
-            r"client[_-]?secret|private[_-]?key)"
-            r"\s*[:=]\s*['\"][^'\"]{8,}['\"]"
+            r"(?i)\b(?:[A-Za-z_][A-Za-z0-9_]*_)?"
+            r"(?:api[_-]?key|secret[_-]?key|access[_-]?token|auth[_-]?token|"
+            r"client[_-]?secret|private[_-]?key|secret|token)"
+            r"\b\s*[:=]\s*['\"][^'\"]{8,}['\"]"
         ),
     ),
     (
         "password_assignment",
         re.compile(
-            r"(?i)\b(?:password|passwd|pwd)\b\s*[:=]\s*(?:['\"][^'\"]{4,}['\"]|\S{4,})"
+            r"(?i)\b(?:[A-Za-z_][A-Za-z0-9_]*_)?(?:password|passwd|pwd)\b"
+            r"\s*[:=]\s*(?:['\"][^'\"]{4,}['\"]|\S{4,})"
         ),
     ),
 ]

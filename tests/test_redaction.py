@@ -19,6 +19,15 @@ def test_redact_masks_password_and_secret_key_assignments():
     assert "abcdefghijklmnopqrstuvwxyz012345" not in masked
 
 
+def test_redact_masks_prefixed_secret_names():
+    masked = redact("DB_PASSWORD=superdbpassvalue")
+    assert "DB_PASSWORD=***REDACTED***" == masked or "***REDACTED***" in masked
+    assert "superdbpassvalue" not in masked
+    masked_mysql = redact('MYSQL_SECRET_KEY: "mysqlsecretvalue12"')
+    assert "mysqlsecretvalue12" not in masked_mysql
+    assert "***REDACTED***" in masked_mysql
+
+
 def test_password_assignment_is_detected(tmp_path: Path, scan_config_factory):
     repo = tmp_path / "leak"
     repo.mkdir()
@@ -27,6 +36,19 @@ def test_password_assignment_is_detected(tmp_path: Path, scan_config_factory):
     assert result.metrics["working_tree_hits"] >= 1
     blob = " ".join(f.evidence for f in result.findings)
     assert "hunter2hunter2" not in blob
+    assert "***REDACTED***" in blob
+
+
+def test_prefixed_password_assignment_is_detected_and_redacted(
+    tmp_path: Path, scan_config_factory
+):
+    repo = tmp_path / "leak-prefixed"
+    repo.mkdir()
+    (repo / "config.env").write_text("DB_PASSWORD=superdbpassvalue\n", encoding="utf-8")
+    result = SecretsScanner().scan(scan_config_factory(repo))
+    assert result.metrics["working_tree_hits"] >= 1
+    blob = " ".join(f.evidence for f in result.findings)
+    assert "superdbpassvalue" not in blob
     assert "***REDACTED***" in blob
 
 

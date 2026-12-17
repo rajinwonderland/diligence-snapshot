@@ -126,14 +126,16 @@ _REDACT_PATTERNS = [
     (re.compile(r"(?i)(xox[baprs]-[A-Za-z0-9-]{10,})"), "xox*-***REDACTED***"),
     (re.compile(r"(?i)(sk_live_[A-Za-z0-9]{10,})"), "sk_live_***REDACTED***"),
     (re.compile(r"(-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)"), r"\1 ***REDACTED***"),
-    # Mask values after secret-like keys, quoted or bare (password: hunter2, SECRET_KEY = "...").
+    # Mask values after secret-like keys, including prefixed names
+    # (DB_PASSWORD=..., MYSQL_SECRET_KEY: "...", password: hunter2).
     (
         re.compile(
             r"(?i)\b("
-            r"password|passwd|pwd|"
+            r"(?:[A-Za-z_][A-Za-z0-9_]*_)?"
+            r"(?:password|passwd|pwd|"
             r"secret[_-]?key|api[_-]?key|access[_-]?key|private[_-]?key|"
             r"access[_-]?token|auth[_-]?token|refresh[_-]?token|client[_-]?secret|"
-            r"token|secret"
+            r"token|secret)"
             r")\b(\s*[:=]\s*)(['\"]?)([^\s'\"#,;]+|(?:[^'\"\\]|\\.)*)(['\"]?)"
         ),
         r"\1\2\3***REDACTED***\5",
