@@ -1,0 +1,551 @@
+{
+  "target_name": "Example Target, Inc.",
+  "client_name": "Northfield Growth Partners (example)",
+  "transaction": "Series B technical diligence snapshot",
+  "reviewer": "Raj K Singh",
+  "date": "2026-12-17",
+  "recommendation": "proceed, conditional on resolving red items before closing (Dependencies and licenses, Security and compliance, Team and process) and holding back an estimated $525K to $1015K of remediation cost in price or escrow. The scanned platform signals do not by themselves show a full rebuild is required.",
+  "holdback_estimate": "$525K to $1015K",
+  "target_profile": "Early-growth software company. Staffing and ARR filled from data room.",
+  "product": "SaaS API and web application under review.",
+  "engagement": "Automated first-pass scan plus planned interviews and data-room review.",
+  "deal_context_supplied": true,
+  "top_findings": [
+    "No CI configuration detected. Without CI, merge quality depends on individual discipline and increases regression risk as the team grows.",
+    "Potential secrets in git history. Revoked or live keys in history remain recoverable from clones and forks. Enterprise buyers often treat this as a pre-close hygiene item.",
+    "Potential secrets in the working tree. Live credentials in source increase breach and SOC 2 exception risk, and slow enterprise security reviews."
+  ],
+  "deal_questions": [
+    {
+      "question": "Can the platform support planned growth without a rebuild?",
+      "answer": "Yes, with targeted work",
+      "basis": "Mutable :latest image tags referenced; No spot or reserved capacity patterns detected in IaC; Single-region deployment pattern in IaC"
+    },
+    {
+      "question": "Are dependency and license rights clear enough for the current product model?",
+      "answer": "No / at risk",
+      "basis": "Dependency lockfiles missing for one or more ecosystems; Unpinned Python requirements detected; Restrictive or copyleft license signals in dependencies"
+    },
+    {
+      "question": "Is the security posture adequate for enterprise customers?",
+      "answer": "No",
+      "basis": "Potential secrets in the working tree; Potential secrets in git history; Environment files are tracked by git"
+    },
+    {
+      "question": "Are delivery process and team concentration risks manageable?",
+      "answer": "No",
+      "basis": "No CI configuration detected; Automated test suite not clearly present; CODEOWNERS not configured"
+    },
+    {
+      "question": "What will material fixes cost in the first 100 days?",
+      "answer": "$525K to $1015K",
+      "basis": "Estimated from severity-weighted assessed findings only, not vendor quotes."
+    }
+  ],
+  "scorecard": [
+    {
+      "area": "Dependencies and licenses",
+      "rating": "Red",
+      "summary": "Restrictive or copyleft license signals in dependencies"
+    },
+    {
+      "area": "Security and compliance",
+      "rating": "Red",
+      "summary": "Potential secrets in the working tree"
+    },
+    {
+      "area": "Infrastructure and cost",
+      "rating": "Yellow",
+      "summary": "Mutable :latest image tags referenced"
+    },
+    {
+      "area": "Team and process",
+      "rating": "Red",
+      "summary": "No CI configuration detected"
+    },
+    {
+      "area": "Architecture and scalability",
+      "rating": "Yellow",
+      "summary": "Single-region deployment pattern in IaC"
+    },
+    {
+      "area": "Data pipelines and provenance",
+      "rating": "Not assessed",
+      "summary": "Not assessed by this automated scan. Needs interviews and data-room review."
+    },
+    {
+      "area": "Models and reproducibility",
+      "rating": "Not assessed",
+      "summary": "Not assessed by this automated scan. Needs interviews and data-room review."
+    },
+    {
+      "area": "API product and billing",
+      "rating": "Not assessed",
+      "summary": "Not assessed by this automated scan. Needs interviews and data-room review."
+    }
+  ],
+  "findings": [
+    {
+      "area": "Dependencies and licenses",
+      "title": "Restrictive or copyleft license signals in dependencies",
+      "evidence": "License markers associated with AGPL, GPL, SSPL, BSL, or similar terms were found: package.json license=AGPL-3.0.",
+      "impact": "Copyleft or source-available terms can constrain distribution, embedding, or SaaS use and may require counsel review before closing.",
+      "recommendation": "Inventory affected packages, confirm actual license text, and decide whether to replace, isolate, or obtain commercial terms before closing if redistribution risk is material.",
+      "severity": "High",
+      "rating_hint": "Red",
+      "tags": [
+        "dependencies",
+        "license",
+        "ip"
+      ]
+    },
+    {
+      "area": "Dependencies and licenses",
+      "title": "Dependency lockfiles missing for one or more ecosystems",
+      "evidence": "Manifests without corresponding lockfiles: Node (package.json without lockfile).",
+      "impact": "Builds may pull different transitive versions over time, which complicates reproducibility and vulnerability triage during diligence.",
+      "recommendation": "Commit lockfiles for every production ecosystem and pin CI installs to locked resolutions.",
+      "severity": "Medium",
+      "rating_hint": "Yellow",
+      "tags": [
+        "dependencies",
+        "lockfile"
+      ]
+    },
+    {
+      "area": "Dependencies and licenses",
+      "title": "Repository root has no LICENSE file",
+      "evidence": "No LICENSE, LICENSE.md, or COPYING file was found at the repository root.",
+      "impact": "Unclear outbound licensing complicates IP diligence and customer contract schedules that require open-source disclosures.",
+      "recommendation": "Add an explicit root license and maintain an SBOM or NOTICE file for third-party components.",
+      "severity": "Medium",
+      "rating_hint": "Yellow",
+      "tags": [
+        "license",
+        "ip"
+      ]
+    },
+    {
+      "area": "Dependencies and licenses",
+      "title": "Unpinned Python requirements detected",
+      "evidence": "Unpinned or loosely pinned packages include requirements.txt:flask, requirements.txt:requests>=2.0.",
+      "impact": "Unpinned installs make historical builds and vulnerability status harder to reconstruct for diligence and incident response.",
+      "recommendation": "Pin direct dependencies and prefer a lockfile (poetry.lock, uv.lock, or pip-tools) for production environments.",
+      "severity": "Low",
+      "rating_hint": "Yellow",
+      "tags": [
+        "dependencies",
+        "pinning"
+      ]
+    },
+    {
+      "area": "Security and compliance",
+      "title": "Potential secrets in the working tree",
+      "evidence": "Found 2 potential secret matches in tracked or present files. Examples: generic_assignment at app.py (SECRET_KEY = \"***REDACTED***\"); aws_access_key at .env (AKIA****************).",
+      "impact": "Live credentials in source increase breach and SOC 2 exception risk, and slow enterprise security reviews.",
+      "recommendation": "Rotate affected credentials immediately, remove secrets from the tree, and move them to a secret manager with short-lived access.",
+      "severity": "High",
+      "rating_hint": "Red",
+      "tags": [
+        "secrets",
+        "working-tree"
+      ]
+    },
+    {
+      "area": "Security and compliance",
+      "title": "Potential secrets in git history",
+      "evidence": "Scanned up to 500 commits and found 3 potential secret matches. Examples: aws_access_key at commit d743deac292f (AKIA****************); aws_access_key at commit 9db8cf69310d (AKIA****************); generic_assignment at commit 9db8cf69310d (SECRET_KEY = \"***REDACTED***\").",
+      "impact": "Revoked or live keys in history remain recoverable from clones and forks. Enterprise buyers often treat this as a pre-close hygiene item.",
+      "recommendation": "Rotate any credentials that ever appeared in history, document rotation evidence, and consider history rewrite only with counsel and coordinated clone invalidation.",
+      "severity": "High",
+      "rating_hint": "Red",
+      "tags": [
+        "secrets",
+        "history"
+      ]
+    },
+    {
+      "area": "Security and compliance",
+      "title": "Security groups or ingress allow 0.0.0.0/0",
+      "evidence": "Open CIDR references found in: infra/main.tf.",
+      "impact": "Broad network exposure increases attack surface and often becomes a SOC 2 and enterprise security questionnaire exception.",
+      "recommendation": "Restrict ingress to known CIDRs or private connectivity and require MFA-backed break-glass paths for admin access.",
+      "severity": "High",
+      "rating_hint": "Red",
+      "tags": [
+        "infra",
+        "network"
+      ]
+    },
+    {
+      "area": "Security and compliance",
+      "title": "Environment files are tracked by git",
+      "evidence": "Tracked env-like files include .env.",
+      "impact": "`.env` style files often hold production secrets and are a common diligence finding in security scorecards.",
+      "recommendation": "Untrack env files, add them to `.gitignore`, and rotate any values that were committed.",
+      "severity": "Medium",
+      "rating_hint": "Yellow",
+      "tags": [
+        "secrets",
+        "env"
+      ]
+    },
+    {
+      "area": "Security and compliance",
+      "title": "Encryption disabled in infrastructure definitions",
+      "evidence": "Explicit false encryption flags in: infra/main.tf.",
+      "impact": "Unencrypted data stores are a common pre-close remediation item.",
+      "recommendation": "Enable encryption at rest for databases, disks, and buckets.",
+      "severity": "Medium",
+      "rating_hint": "Yellow",
+      "tags": [
+        "infra",
+        "encryption"
+      ]
+    },
+    {
+      "area": "Security and compliance",
+      "title": "Containers appear to run as root",
+      "evidence": "Dockerfile runs as root or lacks USER",
+      "impact": "Root containers widen blast radius after a workload compromise.",
+      "recommendation": "Set a non-root USER and drop unnecessary Linux capabilities.",
+      "severity": "Medium",
+      "rating_hint": "Yellow",
+      "tags": [
+        "infra",
+        "containers"
+      ]
+    },
+    {
+      "area": "Security and compliance",
+      "title": "Secret-prone paths not ignored by git",
+      "evidence": "`.gitignore` is missing common secret path patterns: .env*, *.pem, credentials.json, id_rsa.",
+      "impact": "Future credentials are more likely to be committed accidentally.",
+      "recommendation": "Add standard ignore rules for `.env*`, key material, and local credential files, and enforce via pre-commit hooks.",
+      "severity": "Low",
+      "rating_hint": "Yellow",
+      "tags": [
+        "secrets",
+        "gitignore"
+      ]
+    },
+    {
+      "area": "Infrastructure and cost",
+      "title": "Mutable :latest image tags referenced",
+      "evidence": ":latest tags found in: Dockerfile.",
+      "impact": "Mutable tags weaken provenance and make incident reproduction harder.",
+      "recommendation": "Pin images by digest or immutable version tags in all environments.",
+      "severity": "Low",
+      "rating_hint": "Yellow",
+      "tags": [
+        "infra",
+        "supply-chain"
+      ]
+    },
+    {
+      "area": "Infrastructure and cost",
+      "title": "No spot or reserved capacity patterns detected in IaC",
+      "evidence": "Instance definitions appear present without spot/flex or reserved capacity references in sampled IaC.",
+      "impact": "On-demand heavy batch or always-on API capacity can push cloud spend as a share of revenue during growth.",
+      "recommendation": "Move fault-tolerant batch work to spot with checkpointing and buy reserved/savings-plan coverage for steady API load.",
+      "severity": "Low",
+      "rating_hint": "Yellow",
+      "tags": [
+        "infra",
+        "cost"
+      ]
+    },
+    {
+      "area": "Team and process",
+      "title": "No CI configuration detected",
+      "evidence": "No GitHub Actions, GitLab CI, CircleCI, Buildkite, Jenkinsfile, or Azure Pipelines config was found.",
+      "impact": "Without CI, merge quality depends on individual discipline and increases regression risk as the team grows.",
+      "recommendation": "Add CI on every merge with lint, tests, and dependency/secret scanning before closing process gaps.",
+      "severity": "High",
+      "rating_hint": "Red",
+      "tags": [
+        "ci",
+        "process"
+      ]
+    },
+    {
+      "area": "Team and process",
+      "title": "Automated test suite not clearly present",
+      "evidence": "No tests/, test/, *_test.go, or pytest/jest style indicators were found in the scanned tree.",
+      "impact": "Low automated coverage raises change risk and extends diligence follow-up when validating scalability claims.",
+      "recommendation": "Establish a minimum CI-gated unit/integration suite for core paths.",
+      "severity": "Medium",
+      "rating_hint": "Yellow",
+      "tags": [
+        "tests"
+      ]
+    },
+    {
+      "area": "Team and process",
+      "title": "High key-person concentration in commit history",
+      "evidence": "Dominant Owner authored about 100% of the last 11 commits (1 authors total).",
+      "impact": "Losing a dominant contributor can stall delivery and knowledge transfer, a common yellow finding in diligence scorecards.",
+      "recommendation": "Plan retention for critical contributors, pair on core modules, and document operational runbooks before or at closing.",
+      "severity": "Medium",
+      "rating_hint": "Yellow",
+      "tags": [
+        "team",
+        "bus-factor"
+      ]
+    },
+    {
+      "area": "Team and process",
+      "title": "CODEOWNERS not configured",
+      "evidence": "No CODEOWNERS file was found at repo root or under .github/.",
+      "impact": "Without owners, reviews can concentrate on a few people and critical paths can merge without domain review.",
+      "recommendation": "Add CODEOWNERS for core packages and require review on protected branches.",
+      "severity": "Low",
+      "rating_hint": "Yellow",
+      "tags": [
+        "process",
+        "codeowners"
+      ]
+    },
+    {
+      "area": "Team and process",
+      "title": "No automated dependency update bot configured",
+      "evidence": "Neither Dependabot nor Renovate config was detected.",
+      "impact": "Security patches and lockfile drift may lag, increasing vulnerability exposure between releases.",
+      "recommendation": "Enable Dependabot or Renovate for production ecosystems with grouped, reviewed update PRs.",
+      "severity": "Low",
+      "rating_hint": "Yellow",
+      "tags": [
+        "dependencies",
+        "process"
+      ]
+    },
+    {
+      "area": "Architecture and scalability",
+      "title": "Single-region deployment pattern in IaC",
+      "evidence": "Infrastructure files reference a single primary region pattern without an obvious multi-region or standby configuration.",
+      "impact": "A regional outage would stop the service. Growth plans with enterprise uptime terms may need a standby region covenant.",
+      "recommendation": "Document RPO/RTO and schedule a warm standby region before contracts that require it.",
+      "severity": "Low",
+      "rating_hint": "Yellow",
+      "tags": [
+        "architecture",
+        "region"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "risk": "Restrictive or copyleft license signals in dependencies",
+      "severity": "High",
+      "deal_term": "Closing condition: remediate and provide evidence before close",
+      "cost_estimate": "$40K to $120K"
+    },
+    {
+      "risk": "Potential secrets in the working tree",
+      "severity": "High",
+      "deal_term": "Closing condition: remediate and provide evidence before close",
+      "cost_estimate": "$40K to $120K"
+    },
+    {
+      "risk": "Potential secrets in git history",
+      "severity": "High",
+      "deal_term": "Closing condition: remediate and provide evidence before close",
+      "cost_estimate": "$40K to $120K"
+    },
+    {
+      "risk": "No CI configuration detected",
+      "severity": "High",
+      "deal_term": "Closing condition: remediate and provide evidence before close",
+      "cost_estimate": "$40K to $120K"
+    },
+    {
+      "risk": "Security groups or ingress allow 0.0.0.0/0",
+      "severity": "High",
+      "deal_term": "Closing condition: remediate and provide evidence before close",
+      "cost_estimate": "$40K to $120K"
+    },
+    {
+      "risk": "Dependency lockfiles missing for one or more ecosystems",
+      "severity": "Medium",
+      "deal_term": "Covenant or use-of-proceeds commitment within 100 days",
+      "cost_estimate": "$25K to $80K"
+    },
+    {
+      "risk": "Repository root has no LICENSE file",
+      "severity": "Medium",
+      "deal_term": "Covenant or use-of-proceeds commitment within 100 days",
+      "cost_estimate": "$25K to $80K"
+    },
+    {
+      "risk": "Environment files are tracked by git",
+      "severity": "Medium",
+      "deal_term": "Covenant or use-of-proceeds commitment within 100 days",
+      "cost_estimate": "$25K to $80K"
+    }
+  ],
+  "remediation_plan": [
+    {
+      "days": "Before closing",
+      "action": "Inventory affected packages, confirm actual license text, and decide whether to replace, isolate, or obtain commercial terms before closing if redistribution risk is material.",
+      "owner": "Engineering lead / counsel",
+      "done_when": "Evidence attached that 'Restrictive or copyleft license signals in dependencies' is cleared"
+    },
+    {
+      "days": "Before closing",
+      "action": "Rotate affected credentials immediately, remove secrets from the tree, and move them to a secret manager with short-lived access.",
+      "owner": "CTO / security lead",
+      "done_when": "Evidence attached that 'Potential secrets in the working tree' is cleared"
+    },
+    {
+      "days": "Before closing",
+      "action": "Rotate any credentials that ever appeared in history, document rotation evidence, and consider history rewrite only with counsel and coordinated clone invalidation.",
+      "owner": "CTO / security lead",
+      "done_when": "Evidence attached that 'Potential secrets in git history' is cleared"
+    },
+    {
+      "days": "Before closing",
+      "action": "Add CI on every merge with lint, tests, and dependency/secret scanning before closing process gaps.",
+      "owner": "CTO",
+      "done_when": "Evidence attached that 'No CI configuration detected' is cleared"
+    },
+    {
+      "days": "Before closing",
+      "action": "Restrict ingress to known CIDRs or private connectivity and require MFA-backed break-glass paths for admin access.",
+      "owner": "CTO / security lead",
+      "done_when": "Evidence attached that 'Security groups or ingress allow 0.0.0.0/0' is cleared"
+    },
+    {
+      "days": "1 to 30",
+      "action": "Commit lockfiles for every production ecosystem and pin CI installs to locked resolutions.",
+      "owner": "Engineering lead / counsel",
+      "done_when": "'Dependency lockfiles missing for one or more ecosystems' verified in follow-up scan or review"
+    },
+    {
+      "days": "31 to 60",
+      "action": "Pin direct dependencies and prefer a lockfile (poetry.lock, uv.lock, or pip-tools) for production environments.",
+      "owner": "Engineering lead / counsel",
+      "done_when": "'Unpinned Python requirements detected' verified in follow-up scan or review"
+    },
+    {
+      "days": "31 to 60",
+      "action": "Add an explicit root license and maintain an SBOM or NOTICE file for third-party components.",
+      "owner": "Engineering lead / counsel",
+      "done_when": "'Repository root has no LICENSE file' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Untrack env files, add them to `.gitignore`, and rotate any values that were committed.",
+      "owner": "CTO / security lead",
+      "done_when": "'Environment files are tracked by git' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Add standard ignore rules for `.env*`, key material, and local credential files, and enforce via pre-commit hooks.",
+      "owner": "CTO / security lead",
+      "done_when": "'Secret-prone paths not ignored by git' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Establish a minimum CI-gated unit/integration suite for core paths.",
+      "owner": "CTO",
+      "done_when": "'Automated test suite not clearly present' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Add CODEOWNERS for core packages and require review on protected branches.",
+      "owner": "CTO",
+      "done_when": "'CODEOWNERS not configured' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Enable Dependabot or Renovate for production ecosystems with grouped, reviewed update PRs.",
+      "owner": "CTO",
+      "done_when": "'No automated dependency update bot configured' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Plan retention for critical contributors, pair on core modules, and document operational runbooks before or at closing.",
+      "owner": "CTO",
+      "done_when": "'High key-person concentration in commit history' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Enable encryption at rest for databases, disks, and buckets.",
+      "owner": "CTO / security lead",
+      "done_when": "'Encryption disabled in infrastructure definitions' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Set a non-root USER and drop unnecessary Linux capabilities.",
+      "owner": "CTO / security lead",
+      "done_when": "'Containers appear to run as root' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Pin images by digest or immutable version tags in all environments.",
+      "owner": "Platform engineer",
+      "done_when": "'Mutable :latest image tags referenced' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Move fault-tolerant batch work to spot with checkpointing and buy reserved/savings-plan coverage for steady API load.",
+      "owner": "Platform engineer",
+      "done_when": "'No spot or reserved capacity patterns detected in IaC' verified in follow-up scan or review"
+    },
+    {
+      "days": "61 to 100",
+      "action": "Document RPO/RTO and schedule a warm standby region before contracts that require it.",
+      "owner": "Platform engineer",
+      "done_when": "'Single-region deployment pattern in IaC' verified in follow-up scan or review"
+    }
+  ],
+  "methods": [
+    {
+      "category": "Repository scan",
+      "detail": "Read-only scan of examples/demo-target for dependencies, licenses, secrets, CI/process signals, and infrastructure-as-code."
+    },
+    {
+      "category": "dependencies",
+      "detail": "Detected 2 manifests across node, python."
+    },
+    {
+      "category": "infrastructure",
+      "detail": "Scanned 2 IaC/config files."
+    },
+    {
+      "category": "infrastructure",
+      "detail": "AWS live scan skipped by flag."
+    }
+  ],
+  "limitations": [
+    "This is an automated first-pass snapshot, not a full diligence engagement.",
+    "License findings are pattern-based and need counsel confirmation.",
+    "No penetration test was performed.",
+    "Areas marked Not assessed (data pipelines, models, billing) are outside this scan and are excluded from the score and any cost bands.",
+    "Cost estimates are ranges based on severity heuristics for assessed findings only, not vendor quotes.",
+    "Live AWS posture checks were skipped by configuration."
+  ],
+  "scanned_path": "examples/demo-target",
+  "scanners_run": [
+    "dependencies",
+    "secrets",
+    "ci_health",
+    "infrastructure"
+  ],
+  "scanner_notes": [
+    "Detected 2 manifests across node, python.",
+    "Scanned 2 IaC/config files.",
+    "AWS live scan skipped by flag."
+  ],
+  "rating_counts": {
+    "Red": 3,
+    "Yellow": 2,
+    "Green": 0,
+    "Not assessed": 3
+  },
+  "assessed_rating_counts": {
+    "Red": 3,
+    "Yellow": 2,
+    "Green": 0
+  }
+}

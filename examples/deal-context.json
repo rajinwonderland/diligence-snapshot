@@ -1,0 +1,26 @@
+{
+  "client_name": "Northfield Growth Partners (example)",
+  "target_name": "Example Target, Inc.",
+  "transaction": "Series B technical diligence snapshot",
+  "target_profile": "Early-growth software company. Staffing and ARR filled from data room.",
+  "product": "SaaS API and web application under review.",
+  "engagement": "Automated first-pass scan plus planned interviews and data-room review.",
+  "reviewer": "Raj K Singh",
+  "deal_questions": [
+    {
+      "question": "Can the platform support planned growth without a rebuild?"
+    },
+    {
+      "question": "Are dependency and license rights clear enough for the current product model?"
+    },
+    {
+      "question": "Is the security posture adequate for enterprise customers?"
+    },
+    {
+      "question": "Are delivery process and team concentration risks manageable?"
+    },
+    {
+      "question": "What will material fixes cost in the first 100 days?"
+    }
+  ]
+}
